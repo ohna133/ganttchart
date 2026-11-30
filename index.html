@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TAILUP! Gantt Chart &amp; Critical Path</title>
+<style>
+:root{--bg:#fff;--tx:#14202e;--mu:#5b6b7c;--hd:#1f2d3d;--zb:#f6f8fb;--wk:#e9edf2;--gl:#dfe4ea;--cr:#b00020;--ln:#333;--sm:#111;--mp:#7b2cbf;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--tx:#e6edf3;--mu:#9aa8b6;--hd:#27384a;--zb:#151d26;--wk:#1a232d;--gl:#25313d;--cr:#ff7a88;--ln:#c9d4df;--sm:#cfd8e3;--mp:#b98cf0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--tx:#e6edf3;--mu:#9aa8b6;--hd:#27384a;--zb:#151d26;--wk:#1a232d;--gl:#25313d;--cr:#ff7a88;--ln:#c9d4df;--sm:#cfd8e3;--mp:#b98cf0;color-scheme:dark}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Arial,Helvetica,sans-serif}
+main{padding:14px 14px 22px}
+h1{font-size:19px;margin:0 0 4px}
+p.s{margin:0 0 10px;color:var(--mu);font-size:12.5px;line-height:1.45}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin:8px 0 10px;align-items:center}
+.lg i{display:inline-block;width:22px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.lg label{cursor:pointer;margin-left:auto}
+.wrap{overflow-x:auto;max-width:100%;border:1px solid var(--gl);border-radius:6px}
+svg{display:block}
+.t{fill:var(--tx)}.m{fill:var(--mu)}.b{font-weight:700}.c{fill:var(--cr)}.w{fill:#fff}
+</style></head><body><main>
+<h1>TAILUP! Gantt Chart &amp; Critical Path</h1>
+<p class="s">Donation and Adoption Support for Animal Rescue Shelters · Group 2 · 13/10/2026 – 14/12/2026 (63 calendar days) · all dates dd/mm, year 2026. Hover a bar for details.</p>
+<div class="lg" id="lg"></div>
+<div class="wrap" id="w"></div>
+<p class="s" style="margin-top:10px">Resp.: PM = Project Manager · RPC = Research and Project Control Manager · FFM = Finance and Fundraising Manager · PLM = Partnership and Logistics Manager · CEM = Communication and Event Manager · VPM = Volunteer and People Manager · Team = Full Project Team. Arrows connect detailed tasks (FS; “s” = Start-to-Start); summary rows list predecessors in the table only.</p>
+</main>
+<script>
+const raw=`1|Initiate Project Phase|7 days|13/10|19/10||PM|0|c|S
+1.1|Develop Project Proposal & Charter|3 days|13/10|15/10||PM|0|c|
+1.2|Create Stakeholder Register & Assumption Log|2 days|16/10|17/10|1.1|RPC|0|c|
+1.3|Conduct Kick-off Meeting & Obtain Advisor Approval|2 days|18/10|19/10|1.2|PM|0|c|
+2|Plan Project Scope, Finance & Communication|7 days|20/10|26/10|1.3|PM|0|c|S
+2.1|Create Work Breakdown Structure (WBS) & Schedule|2 days|20/10|21/10|1.3|RPC|0|c|
+2.2|Develop Budget Plan & Seed Money Separation Protocol|2 days|22/10|23/10|2.1|FFM|0|c|
+2.3|Formulate Risk Management & In-Kind Storage Plan|2 days|22/10|23/10|2.1|PLM|0|c|
+2.4|Establish Communication Plan & Content Calendar|2 days|25/10|26/10|2.2,2.3|CEM|0|c|
+3|Execute Project Packages|45 days|24/10|7/12|2.4|PM|0|c|S
+3.1|Campus Venue Clearance, Needs Survey & Shelter Liaison|10 days|24/10|2/11|2.1|PLM|1|n|S
+3.1.1|Secure Campus Booth & Fundraising Sales Approval|4 days|24/10|27/10|2.1|PLM|21|o|
+3.1.2|Conduct Needs Assessment with Sân Nhà Nhiều Chó|4 days|24/10|27/10|2.1|PLM|5|n|
+3.1.3|Survey Student Attitudes & Donation Preferences|5 days|28/10|1/11|2.4|RPC|1|n|
+3.1.4|Compile Survey Report & Calibrate Campaign Targets|1 day|2/11|2/11|3.1.2,3.1.3|RPC|1|n|
+3.2|Digital Media Channels & Adoption Connection Setup|32 days|27/10|27/11|2.4|CEM|5|n|S
+3.2.1|Reactivate TAILUP! Fanpage & Launch Online Forms|3 days|27/10|29/10|2.4|CEM|4|n|
+3.2.2|Design & Publish Shelter Pet Adoption Profiles|14 days|3/11|16/11|3.1.2,3.2.1|CEM|4|n|
+3.2.3|Collect & Pre-Screen Adoption Inquiries|15 days|13/11|27/11|3.2.2|CEM|5|n|
+3.3|Merchandise Preparation & Sales at “Phiên Chợ Gieo” (Nov 20)|15 days|3/11|17/11|2.2,2.4|FFM|0|c|S
+3.3.1|Register Booth with “Phiên Chợ Gieo” Organizing Committee|3 days|3/11|5/11|2.4|PLM|7|o|
+3.3.2|Procure & Prepare Fundraising Merchandise|5 days|4/11|8/11|2.2|FFM|3|n|
+3.3.3|Design Booth POSM & Assign Shift Roster|3 days|7/11|9/11|3.3.1|CEM|2|n|
+3.3.4|Execute Fundraising Sales at “Phiên Chợ Gieo”|5 days|12/11|16/11|3.3.2,3.3.3|FFM|0|c|
+3.3.5|Reconcile Sales Revenue, Reimburse Seed Money & Close Profit|1 day|17/11|17/11|3.3.4|FFM|0|c|
+3.4|On-Campus Direct Donation Booth Operation|12 days|18/11|29/11|3.1.1,3.3.5|PLM|0|c|S
+3.4.1|Set Up Dedicated On-Campus Donation Collection Point|1 day|18/11|18/11|3.1.1,3.3.5|PLM|0|c|
+3.4.2|Staff Booth & Collect Cash / In-Kind Donations|8 days|19/11|26/11|3.4.1|VPM|0|c|
+3.4.3|Inspect Quality & Maintain Dry Storage of In-Kind Items|8 days|19/11|26/11|3.4.1|PLM|0|c|
+3.4.4|Publish Daily Donation Tally Updates|8 days|19/11|26/11|3.4.1|CEM|3|n|
+3.5|Ledger Reconciliation & Shelter Handover Visit|8 days|30/11|7/12|3.2.3,3.4.2|PM|0|c|S
+3.5.1|Finalize Donation Ledger, Weigh & Pack In-Kind Supplies|3 days|30/11|2/12|3.4.2,3.4.3|FFM|0|c|
+3.5.2|Transfer Adoption Inquiry Dossiers to Shelter|2 days|3/12|4/12|3.2.3|CEM|2|n|
+3.5.3|Conduct Team Handover Visit to Animal Rescue Shelter|1 day|7/12|7/12|3.5.1,3.5.2|Team|0|c|
+4|Monitor and Control Project Execution|9 weeks|13/10|14/12|1.1s|PM|—|t|S
+4.1|Track & Publish Weekly Progress Reports|Weekly|13/10|14/12|1.1s|RPC|—|t|
+4.2|Audit Financial Ledger & Fund Segregation|Weekly|22/10|14/12|2.2s|FFM|—|t|
+4.3|Monitor Venue Compliance & In-Kind Quality Risks|As needed|22/10|7/12|2.3s|PLM|—|t|
+5|Close Project Phase & Financial Disclosure|7 days|8/12|14/12|3.5.3|PM|0|c|S
+5.1|Publish Public Financial Statement on Fanpage (within 7 days)|2 days|8/12|9/12|3.5.3|FFM|1|n|
+5.2|Produce & Publish Handover Recap Post / Video|3 days|8/12|10/12|3.5.3|CEM|0|c|
+5.3|Draft Final Report, Impact & Scalability Assessment|3 days|11/12|13/12|5.1,5.2|RPC|0|c|
+5.4|Send Stakeholder Appreciation Letters & Close Project|1 day|14/12|14/12|5.3|PM|0|c|`;
+const MS=[['M1','Project Charter & Master Plan Approval','Week 7','19/10'],['M2','Campus Venue Clearance & Shelter Partnership Setup','Week 8','26/10'],['M3','Needs Assessment Completion & Media Channels Launch','Week 9','2/11'],['M4','Booth Registration & Logistics Readiness for “Phiên Chợ Gieo”','Week 10','9/11'],['M5','Fundraising Sales Campaign Execution at “Phiên Chợ Gieo”','Week 11','16/11'],['M6','On-Campus Direct Donation Booth Operation','Week 12','23/11'],['M7','In-Kind Inspection, Fundraising Closure & Ledger Finalization','Week 14','7/12'],['M8','Shelter Handover Visit & Adoption Leads Transfer','Week 14','7/12'],['M9','Public Financial Disclosure, Recap Media & Formal Project Closure','Week 15','14/12']];
+const Y=2026,CS=Date.UTC(Y,9,5),DAY=864e5,ND=77,DW=11,RH=20,X0=640,HH=52;
+const pd=s=>{const[a,b]=s.split('/');return Math.round((Date.UTC(Y,b-1,a)-CS)/DAY)};
+const f2=s=>s.split('/').map(x=>x.padStart(2,'0')).join('/');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const rows=raw.split('\n').map(l=>{const p=l.split('|');return{id:p[0],n:p[1],du:p[2],a:p[3],b:p[4],s:pd(p[3]),f:pd(p[4]),pr:p[5],r:p[6],fl:p[7],st:p[8],sm:p[9]==='S'}});
+const col={c:'#d62828',n:'#f2a33a',o:'#3b6fc4',t:'#2a9d8f'};
+const nm={c:'Critical path task (float 0)',n:'Near-critical task (float ≤ 5 days)',o:'Non-critical task (float 7 / 21 days)',t:'Monitor & Control (ongoing)'};
+const W=X0+ND*DW,nb=rows.length,MT=HH+nb*RH+22,H=MT+MS.length*RH+4;
+const dt=k=>new Date(CS+k*DAY),x=k=>X0+k*DW,cy=i=>HH+i*RH+RH/2;
+let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial,Helvetica,sans-serif" font-size="11">`;
+const T=(X,Y2,t,c='t',a='start',e='')=>`<text x="${X}" y="${Y2}" class="${c}" text-anchor="${a}" ${e}>${esc(t)}</text>`;
+s+=`<rect width="${W}" height="${HH}" fill="var(--hd)"/>`;
+const cx=[4,42,342,398,438,478,514,598],hs=['WBS','Activity / Task','Duration','Start','Finish','Float','Predecessor(s)','Resp.'];
+hs.forEach((h,i)=>s+=T(cx[i],HH-9,h,'w b'));
+[[0,27,'October 2026'],[27,57,'November 2026'],[57,77,'December 2026']].forEach(m=>{s+=`<line x1="${x(m[0])}" x2="${x(m[0])}" y1="0" y2="${HH}" stroke="#fff" stroke-opacity=".5"/>`+T((x(m[0])+x(m[1]))/2,13,m[2],'w b','middle')});
+for(let k=0;k<ND;k++){const d=dt(k);s+=T(x(k)+DW/2,HH-9,d.getUTCDate(),'w','middle','font-size="8"');
+ if(k%7==0)s+=T(x(k)+2,28,'Wk '+f2(d.getUTCDate()+'/'+(d.getUTCMonth()+1)),'w b','start','font-size="9" fill-opacity=".9"')}
+for(let i=0;i<nb;i+=2)s+=`<rect x="0" y="${HH+i*RH}" width="${X0}" height="${RH}" fill="var(--zb)"/>`;
+for(let k=0;k<ND;k++){const d=dt(k).getUTCDay();if(d==0||d==6)s+=`<rect x="${x(k)}" y="${HH}" width="${DW}" height="${H-HH}" fill="var(--wk)" opacity=".8"/>`;
+ if(k%7==0)s+=`<line x1="${x(k)}" x2="${x(k)}" y1="${HH}" y2="${H}" stroke="var(--gl)"/>`}
+for(let i=0;i<=nb;i++)s+=`<line x1="0" x2="${W}" y1="${HH+i*RH}" y2="${HH+i*RH}" stroke="var(--gl)" stroke-width=".6"/>`;
+cx.slice(1).forEach(v=>s+=`<line x1="${v-4}" x2="${v-4}" y1="${HH}" y2="${HH+nb*RH}" stroke="var(--gl)" stroke-width=".6"/>`);
+const idx={};
+rows.forEach((r,i)=>{idx[r.id]=i;const y=cy(i)+4,cr=r.st=='c',b=r.sm,lv=r.id.split('.').length-1,c=(cr?'c ':'t ')+(b?'b':'');
+ s+=T(cx[0],y,r.id,c)+T(cx[1]+lv*10,y,r.n,c)+T(cx[2],y,r.du,'t')+T(cx[3],y,f2(r.a),'t')+T(cx[4],y,f2(r.b),'t')+T(cx[5],y,r.fl=='—'?'—':r.fl+' d',cr?'c':'t')+T(cx[6],y,r.pr?r.pr.replace(/(\d)s/g,'$1 (SS)').replace(/,/g,', '):'—','t')+T(cx[7],y,r.r,'t')});
+rows.forEach((r,i)=>{const xa=x(r.s),xb=x(r.f+1),y=cy(i),tip=`<title>${esc(r.id+' '+r.n)}\n${f2(r.a)} – ${f2(r.b)} · ${r.du}\nFloat: ${r.fl=='—'?'n/a':r.fl+' d'} · Resp.: ${r.r}</title>`;
+ if(r.sm){s+=`<g>${tip}<rect x="${xa}" y="${y-1}" width="${xb-xa}" height="4" fill="var(--sm)"/><path d="M${xa} ${y-1}h5l-5 5zM${xb} ${y-1}h-5l5 5z" fill="var(--sm)"/>${r.st=='c'?`<rect x="${xa}" y="${y-5}" width="${xb-xa}" height="2" fill="#d62828"/>`:''}</g>`}
+ else s+=`<g>${tip}<rect x="${xa+.5}" y="${y-5.5}" width="${xb-xa-1}" height="11" rx="2" fill="${col[r.st]}" stroke="#0006" stroke-width=".4"/></g>`;
+ s+=T(xb+3,y+3,f2(r.b),'m','start','font-size="8"')});
+let L='';const ar=(X,Y2)=>`<path d="M${X} ${Y2}l-4 -2.4v4.8z" fill="var(--ln)"/>`;
+rows.forEach((r,j)=>{if(r.sm||!r.pr)return;r.pr.split(',').forEach(p=>{const ss=p.endsWith('s'),id=ss?p.slice(0,-1):p,i=idx[id],q=rows[i];if(q.sm)return;
+ const sx=x(r.s),sy=cy(j),py=cy(i);let pts;
+ if(ss){const px=x(q.s);pts=[[px,py],[px-5,py],[px-5,sy],[sx-.5,sy]]}
+ else{const px=x(q.f+1);if(sx-px>=9)pts=[[px,py],[px+4,py],[px+4,sy],[sx-.5,sy]];else{const yv=HH+(j>i?j:j+1)*RH;pts=[[px,py],[px+4,py],[px+4,yv],[sx-5,yv],[sx-5,sy],[sx-.5,sy]]}}
+ L+=`<path d="M${pts.map(a=>a.join(' ')).join('L')}" fill="none" stroke="var(--ln)" stroke-width=".7"/>`+ar(sx,sy)})});
+s+=`<g id="lk">${L}</g>`;
+s+=`<rect x="0" y="${MT-22}" width="${W}" height="22" fill="var(--hd)"/>`+T(4,MT-7,'MILESTONES (Milestone List, Weeks 7–15)','w b');
+MS.forEach((m,i)=>{const y0=MT+i*RH,y=y0+RH/2,k=pd(m[3]),X=x(k)+DW/2;
+ if(i%2==0)s+=`<rect x="0" y="${y0}" width="${X0}" height="${RH}" fill="var(--zb)"/>`;
+ s+=`<line x1="0" x2="${W}" y1="${y0+RH}" y2="${y0+RH}" stroke="var(--gl)" stroke-width=".6"/>`;
+ s+=T(cx[0],y+4,m[0],'b','start','style="fill:var(--mp)"')+T(cx[1],y+4,m[1],'t')+T(cx[2],y+4,'0 days','t')+T(cx[3],y+4,f2(m[3]),'t')+T(cx[4],y+4,f2(m[3]),'t')+T(cx[5],y+4,'—','t')+T(cx[6],y+4,'Due '+m[2],'t');
+ s+=`<g><title>${esc(m[0]+' '+m[1])}\n${f2(m[3])} · ${m[2]}</title><path d="M${X} ${y-6}l6 6l-6 6l-6 -6z" fill="var(--mp)"/></g>`;
+ const lb=m[0]+'  '+f2(m[3]);s+=k>ND-9?T(X-9,y+3,lb,'b','end','font-size="9" style="fill:var(--mp)"'):T(X+9,y+3,lb,'b','start','font-size="9" style="fill:var(--mp)"')});
+s+='</svg>';document.getElementById('w').innerHTML=s;
+document.getElementById('lg').innerHTML=Object.keys(nm).map(k=>`<span><i style="background:${col[k]}"></i>${nm[k]}</span>`).join('')+'<span><i style="background:var(--sm);height:5px"></i>Summary task (red line = critical)</span><span><i style="background:var(--mp);width:11px;height:11px;transform:rotate(45deg) scale(.8)"></i>Milestone</span><label><input type="checkbox" id="ck" checked> Show dependencies</label>';
+document.getElementById('ck').onchange=e=>document.getElementById('lk').style.display=e.target.checked?'':'none';
+</script></body></html>
